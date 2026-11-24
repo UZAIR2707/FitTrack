@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using FitTrack.Web.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FitTrack.Web.Controllers
@@ -14,6 +15,12 @@ namespace FitTrack.Web.Controllers
         }
 
         public IActionResult Index()
+        {
+            return View();
+        }
+
+        [Authorize]
+        public IActionResult Dashboard()
         {
             return View();
         }

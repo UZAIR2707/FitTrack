@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-5">
+
+    <h2 class="fw-bold">Welcome to FitTrack!</h2>
+    <p class="text-muted">Track your fitness journey and achieve your goals.</p>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-4 text-center">
+                <h5>Today's Workout</h5>
+                <h3 class="text-success">Chest</h3>
+                <p>Stay consistent!</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-4 text-center">
+                <h5>Total Workouts</h5>
+                <h3 class="text-success">12</h3>
+                <p>Keep going!</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-4 text-center">
+                <h5>Current Weight</h5>
+                <h3 class="text-success">70 kg</h3>
+                <p>Track your progress.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="mt-4 mb-3">Quick Actions</h4>
+
+    <div class="row">
+
+        <div class="col-md-4 mb-3">
+            <a asp-controller="Exercise"
+               asp-action="Index"
+               class="btn btn-success w-100 p-3">
+                Exercise Library
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <a href="#" class="btn btn-success w-100 p-3">
+                Workout Planner
+            </a>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <a href="#" class="btn btn-success w-100 p-3">
+                Track Progress
+            </a>
+        </div>
+
+    </div>
+
+</div>
+

@@ -1,0 +1,66 @@
+﻿@model IEnumerable<FitTrack.Web.Models.Exercise>
+
+@{
+    ViewData["Title"] = "Exercise Library";
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Exercise Library</h2>
+
+        <a asp-action="Create" class="btn btn-success">
+            + Add Custom Exercise
+        </a>
+    </div>
+
+    <table class="table table-dark table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Exercise Name</th>
+                <th>Muscle Group</th>
+                <th>Type</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var exercise in Model)
+            {
+                <tr>
+                    <td>@exercise.ExerciseName</td>
+                    <td>@exercise.MuscleGroup</td>
+                    <td>
+                        @(exercise.IsDefault ? "Default" : "Custom")
+                    </td>
+                    <td>
+                        @if (!exercise.IsDefault)
+                        {
+                            <a asp-action="Edit"
+                               asp-route-id="@exercise.Id"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@exercise.Id"
+                                  method="post"
+                                  class="d-inline">
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-secondary">Read Only</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

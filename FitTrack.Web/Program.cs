@@ -1,6 +1,7 @@
 using FitTrack.Web.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using FitTrack.Web.Repositories;
 
 namespace FitTrack.Web
 {
@@ -20,6 +21,7 @@ namespace FitTrack.Web
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddControllersWithViews();
 
+            builder.Services.AddScoped<IExerciseRepository, ExerciseRepository>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
