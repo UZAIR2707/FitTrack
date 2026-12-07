@@ -1,0 +1,208 @@
+@model FitTrack.Web.Models.WeeklyWorkoutPlanViewModel
+
+@{
+    ViewData["Title"] = "Workout Planner";
+    var muscleGroups = Model.AvailableExercises
+        .Select(exercise => exercise.MuscleGroup)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(group => group)
+        .ToList();
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+        <div>
+            <span class="badge rounded-pill text-bg-success mb-2">PLAN YOUR WEEK</span>
+            <h1 class="h2 fw-bold mb-2">Workout Planner</h1>
+            <p class="text-white-50 mb-0">Choose a training focus and matching exercises for each day. Leave a day open or mark it as rest.</p>
+        </div>
+        <a asp-controller="Exercise" asp-action="Index" class="btn btn-outline-light">Browse Exercise Library</a>
+    </div>
+
+    @if (TempData["WorkoutPlanMessage"] is string message)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="status">
+            @message
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (muscleGroups.Count == 0)
+    {
+        <div class="alert alert-info" role="status">
+            Your Exercise Library is empty. Add exercises before creating a workout plan.
+            <a asp-controller="Exercise" asp-action="Create" class="alert-link">Add an exercise</a>.
+        </div>
+    }
+
+    <form asp-action="Save" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="accordion workout-planner-accordion" id="weeklyWorkoutPlan">
+            @for (var dayIndex = 0; dayIndex < Model.Days.Count; dayIndex++)
+            {
+                var day = Model.Days[dayIndex];
+                var collapseId = $"workout-day-{dayIndex}";
+                var headingId = $"workout-heading-{dayIndex}";
+                var isOpen = dayIndex == 0;
+                var selectedGroups = day.MuscleGroups.ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var selectedExercises = day.ExerciseIds.ToHashSet();
+                var daySummary = day.IsRestDay
+                    ? "Rest day"
+                    : selectedGroups.Count > 0
+                        ? string.Join(", ", selectedGroups.OrderBy(group => group))
+                        : "No workout planned";
+
+                <section class="accordion-item bg-black text-white border border-secondary">
+                    <h2 class="accordion-header" id="@headingId">
+                        <button class="accordion-button @(isOpen ? string.Empty : "collapsed") bg-black text-white shadow-none"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#@collapseId"
+                                aria-expanded="@(isOpen ? "true" : "false")"
+                                aria-controls="@collapseId">
+                            <span class="d-flex flex-column flex-sm-row align-items-sm-center gap-sm-3">
+                                <span class="fw-semibold">@day.DayOfWeek</span>
+                                <span class="small text-white-50">@daySummary</span>
+                            </span>
+                        </button>
+                    </h2>
+                    <div id="@collapseId"
+                         class="accordion-collapse collapse @(isOpen ? "show" : string.Empty)"
+                         aria-labelledby="@headingId"
+                         data-bs-parent="#weeklyWorkoutPlan">
+                        <div class="accordion-body p-4">
+                            <input type="hidden" name="Days[@dayIndex].DayOfWeek" value="@((int)day.DayOfWeek)" />
+
+                            <div class="form-check form-switch mb-4">
+                                <input class="form-check-input rest-day-toggle"
+                                       id="rest-day-@dayIndex"
+                                       name="Days[@dayIndex].IsRestDay"
+                                       type="checkbox"
+                                       value="true"
+                                       checked="@(day.IsRestDay ? "checked" : null)"
+                                       data-day-index="@dayIndex" />
+                                <input type="hidden" name="Days[@dayIndex].IsRestDay" value="false" />
+                                <label class="form-check-label fw-semibold" for="rest-day-@dayIndex">Mark as a Rest Day</label>
+                            </div>
+
+                            <div class="mb-4 day-selection" data-day-selection="@dayIndex">
+                                <h3 class="h6 fw-semibold mb-3">Muscle groups</h3>
+                                @if (muscleGroups.Count == 0)
+                                {
+                                    <p class="small text-white-50 mb-0">Add exercises to your library to choose muscle groups.</p>
+                                }
+                                else
+                                {
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @for (var groupIndex = 0; groupIndex < muscleGroups.Count; groupIndex++)
+                                        {
+                                            var group = muscleGroups[groupIndex];
+                                            var groupInputId = $"group-{dayIndex}-{groupIndex}";
+                                            <div class="form-check form-check-inline rounded-pill border border-secondary px-3 py-2 ps-5 bg-dark">
+                                                <input class="form-check-input muscle-group-toggle"
+                                                       id="@groupInputId"
+                                                       name="Days[@dayIndex].MuscleGroups"
+                                                       type="checkbox"
+                                                       value="@group"
+                                                       checked="@(selectedGroups.Contains(group) ? "checked" : null)"
+                                                       data-day-index="@dayIndex" />
+                                                <label class="form-check-label" for="@groupInputId">@group</label>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="day-exercise-selection" data-exercise-selection="@dayIndex">
+                                <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
+                                    <h3 class="h6 fw-semibold mb-0">Exercises</h3>
+                                    <span class="small text-white-50">Select all that apply</span>
+                                </div>
+                                <div class="exercise-filter-message small text-white-50 mb-2" data-filter-message="@dayIndex">
+                                    Select a muscle group to see matching exercises.
+                                </div>
+                                <div class="row g-2">
+                                    @for (var exerciseIndex = 0; exerciseIndex < Model.AvailableExercises.Count; exerciseIndex++)
+                                    {
+                                        var exercise = Model.AvailableExercises[exerciseIndex];
+                                        var exerciseInputId = $"exercise-{dayIndex}-{exercise.Id}-{exerciseIndex}";
+                                        <div class="col-sm-6 col-lg-4 exercise-choice d-none"
+                                             data-day-index="@dayIndex"
+                                             data-muscle-group="@exercise.MuscleGroup">
+                                            <div class="form-check rounded-3 border border-secondary bg-dark p-3 ps-5 h-100">
+                                                <input class="form-check-input"
+                                                       id="@exerciseInputId"
+                                                       name="Days[@dayIndex].ExerciseIds"
+                                                       type="checkbox"
+                                                       value="@exercise.Id"
+                                                       checked="@(selectedExercises.Contains(exercise.Id) ? "checked" : null)"
+                                                       data-day-index="@dayIndex"
+                                                       data-muscle-group="@exercise.MuscleGroup" />
+                                                <label class="form-check-label w-100" for="@exerciseInputId">
+                                                    <span class="d-block fw-semibold">@exercise.ExerciseName</span>
+                                                    <span class="small text-white-50">@exercise.MuscleGroup</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            }
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+            <a asp-controller="Home" asp-action="Dashboard" class="btn btn-outline-light">Cancel</a>
+            <button type="submit" class="btn btn-success px-4">Save Weekly Plan</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.rest-day-toggle').forEach(restToggle => {
+            const dayIndex = restToggle.dataset.dayIndex;
+            const groupToggles = document.querySelectorAll(`.muscle-group-toggle[data-day-index="${dayIndex}"]`);
+            const exerciseChoices = document.querySelectorAll(`.exercise-choice[data-day-index="${dayIndex}"]`);
+            const filterMessage = document.querySelector(`[data-filter-message="${dayIndex}"]`);
+
+            const updateExerciseChoices = clearRestDay => {
+                if (restToggle.checked && clearRestDay) {
+                    groupToggles.forEach(group => group.checked = false);
+                    exerciseChoices.forEach(choice => {
+                        const exercise = choice.querySelector('input[type="checkbox"]');
+                        if (exercise) exercise.checked = false;
+                    });
+                }
+
+                groupToggles.forEach(group => group.disabled = restToggle.checked);
+                const selectedGroups = new Set(
+                    Array.from(groupToggles)
+                        .filter(group => group.checked)
+                        .map(group => group.value.toLocaleLowerCase())
+                );
+
+                exerciseChoices.forEach(choice => {
+                    const exercise = choice.querySelector('input[type="checkbox"]');
+                    const matchesGroup = selectedGroups.has(choice.dataset.muscleGroup.toLocaleLowerCase());
+                    choice.classList.toggle('d-none', restToggle.checked || !matchesGroup);
+                    if (exercise) {
+                        exercise.disabled = restToggle.checked || !matchesGroup;
+                        if (!matchesGroup) exercise.checked = false;
+                    }
+                });
+
+                filterMessage.classList.toggle('d-none', selectedGroups.size > 0 && !restToggle.checked);
+                if (restToggle.checked) filterMessage.textContent = 'Rest day selected. No exercises are assigned.';
+                else if (selectedGroups.size === 0) filterMessage.textContent = 'Select a muscle group to see matching exercises.';
+            };
+
+            restToggle.addEventListener('change', () => updateExerciseChoices(true));
+            groupToggles.forEach(group => group.addEventListener('change', () => updateExerciseChoices(false)));
+            updateExerciseChoices(false);
+        });
+    </script>
+}

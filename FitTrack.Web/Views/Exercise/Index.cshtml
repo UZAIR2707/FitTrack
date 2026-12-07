@@ -1,66 +1,121 @@
-﻿@model IEnumerable<FitTrack.Web.Models.Exercise>
+@model IEnumerable<FitTrack.Web.Models.Exercise>
 
 @{
     ViewData["Title"] = "Exercise Library";
+    var exercises = Model.ToList();
+    var customExerciseCount = exercises.Count(exercise => !exercise.IsDefault);
+    var defaultExerciseCount = exercises.Count(exercise => exercise.IsDefault);
 }
 
 <div class="container py-5">
+    <section class="card bg-black border border-secondary shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4 p-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg">
+                    <span class="badge rounded-pill text-bg-success mb-3">FITTRACK TOOLKIT</span>
+                    <h1 class="h2 fw-bold mb-2">Exercise Library</h1>
+                    <p class="text-white-50 mb-0">
+                        Browse the available movements or add custom exercises to your personal library.
+                    </p>
+                </div>
+                <div class="col-lg-auto">
+                    <a asp-action="Create" class="btn btn-success btn-lg">
+                        <span aria-hidden="true">+</span>
+                        Add Exercise
+                    </a>
+                </div>
+            </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Exercise Library</h2>
+            <div class="d-flex flex-wrap gap-2 mt-4" aria-label="Exercise totals">
+                <span class="badge rounded-pill text-bg-dark border border-secondary px-3 py-2">
+                    @exercises.Count total
+                </span>
+                <span class="badge rounded-pill text-bg-success px-3 py-2">
+                    @customExerciseCount custom
+                </span>
+                <span class="badge rounded-pill text-bg-secondary px-3 py-2">
+                    @defaultExerciseCount default
+                </span>
+            </div>
+        </div>
+    </section>
 
-        <a asp-action="Create" class="btn btn-success">
-            + Add Custom Exercise
-        </a>
-    </div>
-
-    <table class="table table-dark table-striped table-bordered">
-        <thead>
-            <tr>
-                <th>Exercise Name</th>
-                <th>Muscle Group</th>
-                <th>Type</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @foreach (var exercise in Model)
-            {
-                <tr>
-                    <td>@exercise.ExerciseName</td>
-                    <td>@exercise.MuscleGroup</td>
-                    <td>
-                        @(exercise.IsDefault ? "Default" : "Custom")
-                    </td>
-                    <td>
-                        @if (!exercise.IsDefault)
+    @if (exercises.Count > 0)
+    {
+        <section class="card bg-black border border-secondary shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-transparent border-secondary px-4 py-3">
+                <h2 class="h5 mb-0">Your exercises</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Exercise</th>
+                            <th scope="col" class="py-3">Muscle Group</th>
+                            <th scope="col" class="py-3">Type</th>
+                            <th scope="col" class="py-3 text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var exercise in exercises)
                         {
-                            <a asp-action="Edit"
-                               asp-route-id="@exercise.Id"
-                               class="btn btn-warning btn-sm">
-                                Edit
-                            </a>
-
-                            <form asp-action="Delete"
-                                  asp-route-id="@exercise.Id"
-                                  method="post"
-                                  class="d-inline">
-
-                                <button type="submit"
-                                        class="btn btn-danger btn-sm">
-                                    Delete
-                                </button>
-                            </form>
+                            <tr>
+                                <td class="px-4 fw-semibold">@exercise.ExerciseName</td>
+                                <td>
+                                    <span class="badge rounded-pill text-bg-dark border border-secondary">
+                                        @exercise.MuscleGroup
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (exercise.IsDefault)
+                                    {
+                                        <span class="badge rounded-pill text-bg-secondary">Default</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill text-bg-success">Custom</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    @if (!exercise.IsDefault)
+                                    {
+                                        <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                            <a asp-action="Edit"
+                                               asp-route-id="@exercise.Id"
+                                               class="btn btn-outline-warning btn-sm">
+                                                Edit
+                                            </a>
+                                            <form asp-action="Delete"
+                                                  asp-route-id="@exercise.Id"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('Delete this exercise? This action cannot be undone.');">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-white-50">Read only</span>
+                                    }
+                                </td>
+                            </tr>
                         }
-                        else
-                        {
-                            <span class="text-secondary">Read Only</span>
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+    else
+    {
+        <div class="card bg-black border border-secondary shadow-sm rounded-4 text-center p-5">
+            <div class="card-body">
+                <h2 class="h4 fw-semibold">Your library is ready</h2>
+                <p class="text-white-50 mb-4">Add a custom exercise to start building your personal collection.</p>
+                <a asp-action="Create" class="btn btn-success">Add your first exercise</a>
+            </div>
+        </div>
+    }
 </div>

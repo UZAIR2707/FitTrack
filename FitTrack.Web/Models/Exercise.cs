@@ -5,10 +5,10 @@ namespace FitTrack.Web.Models
     {
         public int Id { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Enter an exercise name.")]
         public string ExerciseName { get; set; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "Select a muscle group.")]
         public string MuscleGroup { get; set; } = string.Empty;
 
         public bool IsDefault { get; set; }

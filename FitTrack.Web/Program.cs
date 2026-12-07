@@ -22,6 +22,7 @@ namespace FitTrack.Web
             builder.Services.AddControllersWithViews();
 
             builder.Services.AddScoped<IExerciseRepository, ExerciseRepository>();
+            builder.Services.AddScoped<IWorkoutPlanRepository, WorkoutPlanRepository>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

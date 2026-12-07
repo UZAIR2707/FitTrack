@@ -1,0 +1,43 @@
+@model FitTrack.Web.Models.Exercise
+
+@{
+    ViewData["Title"] = "Edit Exercise";
+}
+
+<div class="container py-5">
+    <div class="card shadow p-4 mx-auto" style="max-width: 550px;">
+        <h2 class="text-center mb-4">Edit Exercise</h2>
+
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="ExerciseName" class="form-label">Exercise Name</label>
+                <input asp-for="ExerciseName" class="form-control" placeholder="e.g. Cable Fly" />
+                <span asp-validation-for="ExerciseName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MuscleGroup" class="form-label">Muscle Group</label>
+                <select asp-for="MuscleGroup" class="form-select">
+                    <option value="">Select Muscle Group</option>
+                    <option>Chest</option>
+                    <option>Back</option>
+                    <option>Shoulders</option>
+                    <option>Biceps</option>
+                    <option>Triceps</option>
+                    <option>Legs</option>
+                    <option>Abs</option>
+                </select>
+                <span asp-validation-for="MuscleGroup" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">Save Changes</button>
+            <a asp-action="Index" class="btn btn-secondary w-100 mt-2">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

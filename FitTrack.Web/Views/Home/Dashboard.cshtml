@@ -1,65 +1,162 @@
-﻿@{
+@model FitTrack.Web.Models.DashboardViewModel
+
+@{
     ViewData["Title"] = "Dashboard";
 }
 
-<div class="container mt-5">
-
-    <h2 class="fw-bold">Welcome to FitTrack!</h2>
-    <p class="text-muted">Track your fitness journey and achieve your goals.</p>
-
-    <div class="row mt-4">
-
-        <div class="col-md-4 mb-3">
-            <div class="card p-4 text-center">
-                <h5>Today's Workout</h5>
-                <h3 class="text-success">Chest</h3>
-                <p>Stay consistent!</p>
+<div class="dashboard-page">
+    <div class="container dashboard-container">
+        <section class="dashboard-hero">
+            <div class="dashboard-hero-copy">
+                <div class="dashboard-eyebrow">
+                    <span class="dashboard-live-dot"></span>
+                    YOUR TRAINING SPACE
+                </div>
+                <h1>Make today<br /><span>count.</span></h1>
+                <p class="dashboard-hero-description">
+                    Every strong routine starts with one good move. Find the exercises
+                    that fit your goals and make your next session yours.
+                </p>
+                <a asp-controller="Exercise" asp-action="Index" class="dashboard-primary-action">
+                    Explore exercise library
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+                    </svg>
+                </a>
             </div>
-        </div>
 
-        <div class="col-md-4 mb-3">
-            <div class="card p-4 text-center">
-                <h5>Total Workouts</h5>
-                <h3 class="text-success">12</h3>
-                <p>Keep going!</p>
+            <div class="dashboard-hero-visual" aria-hidden="true">
+                <div class="dashboard-visual-ring dashboard-visual-ring-one"></div>
+                <div class="dashboard-visual-ring dashboard-visual-ring-two"></div>
+                <div class="dashboard-orbit-dot"></div>
+                <div class="dashboard-visual-center">
+                    <svg viewBox="0 0 120 120" focusable="false">
+                        <path d="M18 49v22m12-34v46m12-34v22m-12-11h48m12-11v22m12-34v46m12-34v22" />
+                    </svg>
+                    <span>BUILD<br />YOUR<br />STRENGTH</span>
+                </div>
+                <div class="dashboard-visual-caption">
+                    <span class="caption-kicker">START HERE</span>
+                    <span>One movement<br />at a time.</span>
+                </div>
             </div>
-        </div>
+            <div class="dashboard-hero-grid" aria-hidden="true"></div>
+        </section>
 
-        <div class="col-md-4 mb-3">
-            <div class="card p-4 text-center">
-                <h5>Current Weight</h5>
-                <h3 class="text-success">70 kg</h3>
-                <p>Track your progress.</p>
+        <section class="dashboard-today-section" aria-labelledby="today-workout-title">
+            <div class="dashboard-today-heading">
+                <div>
+                    <p class="dashboard-section-kicker">YOUR PLAN FOR TODAY</p>
+                    <h2 id="today-workout-title">Today's Workout <span>@Model.TodayWorkout.DayOfWeek</span></h2>
+                </div>
+                <a asp-controller="WorkoutPlanner" asp-action="Index" class="btn btn-outline-light btn-sm">
+                    Edit weekly plan
+                </a>
             </div>
-        </div>
 
+            @if (Model.TodayWorkout.IsRestDay)
+            {
+                <div class="dashboard-today-card dashboard-today-rest">
+                    <span class="dashboard-today-icon" aria-hidden="true">↗</span>
+                    <div>
+                        <span class="dashboard-card-label">RECOVERY COUNTS</span>
+                        <h3>Rest Day</h3>
+                        <p>Your plan has this day set aside for rest and recovery.</p>
+                    </div>
+                </div>
+            }
+            else if (Model.TodayWorkout.Exercises.Count > 0)
+            {
+                <div class="dashboard-today-card">
+                    <div class="dashboard-today-content">
+                        <span class="dashboard-card-label">TODAY'S FOCUS</span>
+                        <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
+                            @foreach (var muscleGroup in Model.TodayWorkout.MuscleGroups)
+                            {
+                                <span class="badge rounded-pill text-bg-success">@muscleGroup</span>
+                            }
+                        </div>
+                        <div class="dashboard-today-exercises">
+                            @foreach (var exercise in Model.TodayWorkout.Exercises)
+                            {
+                                <span>@exercise.ExerciseName</span>
+                            }
+                        </div>
+                    </div>
+                    <a asp-controller="WorkoutPlanner" asp-action="Index" class="dashboard-card-link" aria-label="Update today's workout plan">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+                        </svg>
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-today-card dashboard-today-empty">
+                    <div>
+                        <span class="dashboard-card-label">NOTHING PLANNED YET</span>
+                        <h3>No workout planned for @Model.TodayWorkout.DayOfWeek</h3>
+                        <p>Choose your muscle groups and exercises in the weekly planner.</p>
+                    </div>
+                    <a asp-controller="WorkoutPlanner" asp-action="Index" class="dashboard-primary-action">
+                        Plan this week
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+                        </svg>
+                    </a>
+                </div>
+            }
+        </section>
+
+        <section class="dashboard-start-section">
+            <div class="dashboard-section-heading">
+                <div>
+                    <p class="dashboard-section-kicker">A SIMPLE PLACE TO BEGIN</p>
+                    <h2>Your next session starts here</h2>
+                </div>
+                <span class="dashboard-section-index">01 <span>/ 02</span></span>
+            </div>
+
+            <div class="dashboard-start-card mt-3">
+                <div class="dashboard-start-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" focusable="false">
+                        <path d="M7 5h18v22H7zM11 11h10M11 16h10M11 21h6" />
+                    </svg>
+                </div>
+                <div class="dashboard-start-copy">
+                    <span class="dashboard-card-label">WEEKLY ROUTINE</span>
+                    <h3>Workout Planner</h3>
+                    <p>Assign muscle groups and exercises to each day, and mark your planned recovery days.</p>
+                </div>
+                <a asp-controller="WorkoutPlanner" asp-action="Index" class="dashboard-card-link" aria-label="Open Workout Planner">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+                    </svg>
+                </a>
+            </div>
+
+            <div class="dashboard-start-card">
+                <div class="dashboard-start-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" focusable="false">
+                        <path d="M5 12v8m5-12v16m4-12v8m-4-4h13m4-4v8m-4-12v16m5-12v8" />
+                    </svg>
+                </div>
+                <div class="dashboard-start-copy">
+                    <span class="dashboard-card-label">FITTRACK TOOLKIT</span>
+                    <h3>Exercise Library</h3>
+                    <p>Browse the built-in movements or add custom exercises for your own routine.</p>
+                </div>
+                <a asp-controller="Exercise" asp-action="Index" class="dashboard-card-link" aria-label="Open Exercise Library">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+                    </svg>
+                </a>
+            </div>
+
+            <div class="dashboard-note">
+                <span class="dashboard-note-mark" aria-hidden="true">✳</span>
+                <p><strong>Keep it personal.</strong> Add the movements you enjoy and build a library that works for you.</p>
+            </div>
+        </section>
     </div>
-
-    <h4 class="mt-4 mb-3">Quick Actions</h4>
-
-    <div class="row">
-
-        <div class="col-md-4 mb-3">
-            <a asp-controller="Exercise"
-               asp-action="Index"
-               class="btn btn-success w-100 p-3">
-                Exercise Library
-            </a>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <a href="#" class="btn btn-success w-100 p-3">
-                Workout Planner
-            </a>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <a href="#" class="btn btn-success w-100 p-3">
-                Track Progress
-            </a>
-        </div>
-
-    </div>
-
 </div>
-

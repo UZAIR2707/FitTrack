@@ -11,15 +11,39 @@
 </head>
 
 <body class="bg-dark text-white">
+    @{
+        var isSignedIn = User.Identity?.IsAuthenticated ?? false;
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        var isDashboard = string.Equals(currentAction, "Dashboard", StringComparison.OrdinalIgnoreCase);
+    }
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-black">
-            <div class="container">
+            <div class="container fittrack-navbar">
+                <div class="d-flex align-items-center gap-2">
+                    @if (isSignedIn && !isDashboard)
+                    {
+                        <a asp-controller="Home"
+                           asp-action="Dashboard"
+                           class="dashboard-back"
+                           aria-label="Back to dashboard"
+                           title="Back to dashboard">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M19 12H5m0 0 7-7m-7 7 7 7" />
+                            </svg>
+                        </a>
+                    }
 
-                <a class="navbar-brand fw-bold"
-                   asp-controller="Home"
-                   asp-action="Index">
-                    FitTrack
-                </a>
+                    <a class="navbar-brand fittrack-brand fw-bold"
+                       asp-controller="Home"
+                       asp-action="@(isSignedIn ? "Dashboard" : "Index")">
+                        <span class="fittrack-brand-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <path d="M3 12h4l2.2-5 4.1 10 2.2-5H21" />
+                            </svg>
+                        </span>
+                        <span>Fit<span>Track</span></span>
+                    </a>
+                </div>
 
                 <partial name="_LoginPartial" />
 

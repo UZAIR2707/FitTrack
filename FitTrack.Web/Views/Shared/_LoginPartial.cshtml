@@ -8,8 +8,15 @@
 
     @if (SignInManager.IsSignedIn(User))
     {
+        var currentUser = await UserManager.GetUserAsync(User);
+        var displayName = !string.IsNullOrWhiteSpace(currentUser?.FullName)
+            ? currentUser.FullName
+            : !string.IsNullOrWhiteSpace(currentUser?.Email)
+                ? currentUser.Email
+                : User.Identity?.Name;
+
         <span class="text-white me-3">
-            Hello, @User.Identity?.Name
+            Hello, @displayName
         </span>
 
         <form asp-area="Identity"

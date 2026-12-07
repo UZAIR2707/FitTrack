@@ -9,6 +9,7 @@
         <h2 class="text-center mb-4">Add Custom Exercise</h2>
 
         <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
             <div class="mb-3">
                 <label asp-for="ExerciseName" class="form-label">Exercise Name</label>
@@ -44,3 +45,7 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
