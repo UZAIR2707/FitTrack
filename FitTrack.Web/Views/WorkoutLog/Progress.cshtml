@@ -1,0 +1,17 @@
+@model WorkoutProgressViewModel
+@{
+    ViewData["Title"] = "Progress";
+}
+<div id="live-progress" data-hub-url="@Url.Content("~/hubs/workout")" data-refresh-url="@Url.Action("ProgressContent", "WorkoutLog")">
+    <div class="container pt-3" style="max-width: 960px">
+        <span id="live-progress-status" class="badge text-bg-secondary" role="status" aria-live="polite">Connecting live updates…</span>
+    </div>
+    <div id="workout-progress-content">
+        <partial name="_ProgressContent" model="Model" />
+    </div>
+</div>
+@section Scripts {
+    <script src="~/lib/signalr/signalr.min.js"></script>
+    <script src="~/js/workout-progress.js" asp-append-version="true"></script>
+    <script src="~/js/live-progress.js" asp-append-version="true"></script>
+}

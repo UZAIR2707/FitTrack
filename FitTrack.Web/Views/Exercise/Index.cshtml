@@ -8,6 +8,8 @@
 }
 
 <div class="container py-5">
+    <div id="exercise-library-message" class="d-none mb-3" role="status" aria-live="polite"></div>
+
     <section class="card bg-black border border-secondary shadow-sm rounded-4 mb-4">
         <div class="card-body p-4 p-lg-5">
             <div class="row align-items-center g-4">
@@ -27,22 +29,21 @@
             </div>
 
             <div class="d-flex flex-wrap gap-2 mt-4" aria-label="Exercise totals">
-                <span class="badge rounded-pill text-bg-dark border border-secondary px-3 py-2">
+                <span class="badge rounded-pill text-bg-dark border border-secondary px-3 py-2" data-exercise-total>
                     @exercises.Count total
                 </span>
-                <span class="badge rounded-pill text-bg-success px-3 py-2">
+                <span class="badge rounded-pill text-bg-success px-3 py-2" data-exercise-custom-count>
                     @customExerciseCount custom
                 </span>
-                <span class="badge rounded-pill text-bg-secondary px-3 py-2">
+                <span class="badge rounded-pill text-bg-secondary px-3 py-2" data-exercise-default-count>
                     @defaultExerciseCount default
                 </span>
             </div>
         </div>
     </section>
 
-    @if (exercises.Count > 0)
-    {
-        <section class="card bg-black border border-secondary shadow-sm rounded-4 overflow-hidden">
+    <section id="exercise-table-section"
+             class="card bg-black border border-secondary shadow-sm rounded-4 overflow-hidden @(exercises.Count == 0 ? "d-none" : string.Empty)">
             <div class="card-header bg-transparent border-secondary px-4 py-3">
                 <h2 class="h5 mb-0">Your exercises</h2>
             </div>
@@ -57,9 +58,9 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var exercise in exercises)
+                            @foreach (var exercise in exercises)
                         {
-                            <tr>
+                            <tr data-exercise-row data-exercise-id="@exercise.Id" data-exercise-type="@(exercise.IsDefault ? "default" : "custom")">
                                 <td class="px-4 fw-semibold">@exercise.ExerciseName</td>
                                 <td>
                                     <span class="badge rounded-pill text-bg-dark border border-secondary">
@@ -89,9 +90,11 @@
                                                   asp-route-id="@exercise.Id"
                                                   method="post"
                                                   class="d-inline"
-                                                  onsubmit="return confirm('Delete this exercise? This action cannot be undone.');">
-                                                <button type="submit" class="btn btn-outline-danger btn-sm">
-                                                    Delete
+                                                  data-exercise-delete-form
+                                                  data-confirm-message="Delete this exercise? This action cannot be undone.">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm" data-delete-button>
+                                                    <span data-delete-label>Delete</span>
+                                                    <span class="spinner-border spinner-border-sm d-none" data-delete-spinner aria-hidden="true"></span>
                                                 </button>
                                             </form>
                                         </div>
@@ -106,16 +109,16 @@
                     </tbody>
                 </table>
             </div>
-        </section>
-    }
-    else
-    {
-        <div class="card bg-black border border-secondary shadow-sm rounded-4 text-center p-5">
-            <div class="card-body">
-                <h2 class="h4 fw-semibold">Your library is ready</h2>
-                <p class="text-white-50 mb-4">Add a custom exercise to start building your personal collection.</p>
-                <a asp-action="Create" class="btn btn-success">Add your first exercise</a>
-            </div>
+    </section>
+    <div id="exercise-empty-state" class="card bg-black border border-secondary shadow-sm rounded-4 text-center p-5 @(exercises.Count > 0 ? "d-none" : string.Empty)">
+        <div class="card-body">
+            <h2 class="h4 fw-semibold">Your library is ready</h2>
+            <p class="text-white-50 mb-4">Add a custom exercise to start building your personal collection.</p>
+            <a asp-action="Create" class="btn btn-success">Add your first exercise</a>
         </div>
-    }
+    </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/exercise-library.js" asp-append-version="true"></script>
+}

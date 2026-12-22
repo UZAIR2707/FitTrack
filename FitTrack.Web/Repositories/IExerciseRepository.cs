@@ -8,6 +8,6 @@ namespace FitTrack.Web.Repositories
         Exercise? GetById(int id, string userId);
         void Add(Exercise exercise, string userId);
         void Update(Exercise exercise, string userId);
-        void Delete(int id, string userId);
+        bool Delete(int id, string userId);
     }
 }

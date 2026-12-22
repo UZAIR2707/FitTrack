@@ -82,7 +82,7 @@ namespace FitTrack.Web.Repositories
             });
         }
 
-        public void Delete(int id, string userId)
+        public bool Delete(int id, string userId)
         {
             using var connection = GetConnection();
 
@@ -92,11 +92,13 @@ namespace FitTrack.Web.Repositories
                 AND IsDefault = 0
                 AND UserId = @UserId";
 
-            connection.Execute(query, new
+            var affectedRows = connection.Execute(query, new
             {
                 Id = id,
                 UserId = userId
             });
+
+            return affectedRows == 1;
         }
     }
 }

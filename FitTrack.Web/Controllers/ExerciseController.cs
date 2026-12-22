@@ -10,10 +10,12 @@ namespace FitTrack.Web.Controllers
     public class ExerciseController : Controller
     {
         private readonly IExerciseRepository _repository;
+        private readonly ILogger<ExerciseController> _logger;
 
-        public ExerciseController(IExerciseRepository repository)
+        public ExerciseController(IExerciseRepository repository, ILogger<ExerciseController> logger)
         {
             _repository = repository;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -92,14 +94,44 @@ namespace FitTrack.Web.Controllers
         {
             string userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-            var exercise = _repository.GetById(id, userId);
-            if (exercise == null || exercise.IsDefault)
-                return NotFound();
+            try
+            {
+                var exercise = _repository.GetById(id, userId);
+                if (exercise == null || exercise.IsDefault)
+                {
+                    return IsAjaxRequest()
+                        ? NotFound(new { success = false, message = "This custom exercise was not found in your library." })
+                        : NotFound();
+                }
 
-            _repository.Delete(id, userId);
+                if (!_repository.Delete(id, userId))
+                {
+                    return IsAjaxRequest()
+                        ? Conflict(new { success = false, message = "The exercise could not be deleted. Refresh the library and try again." })
+                        : NotFound();
+                }
 
-            return RedirectToAction("Index");
+                return IsAjaxRequest()
+                    ? Ok(new { success = true, message = "Exercise deleted." })
+                    : RedirectToAction(nameof(Index));
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Failed to delete exercise {ExerciseId} for user {UserId}.", id, userId);
+                if (IsAjaxRequest())
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError,
+                        new { success = false, message = "The exercise could not be deleted. Please try again." });
+                }
+
+                throw;
+            }
+
         }
+
+        private bool IsAjaxRequest() =>
+            string.Equals(Request.Headers["X-Requested-With"], "XMLHttpRequest", StringComparison.OrdinalIgnoreCase)
+            || Request.Headers["Accept"].ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase);
     }
 }
 

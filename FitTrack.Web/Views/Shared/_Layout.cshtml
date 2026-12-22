@@ -49,6 +49,18 @@
 
             </div>
         </nav>
+        @if (isSignedIn)
+        {
+            <nav class="bg-black border-top border-secondary" aria-label="Workout records">
+                <div class="container py-2">
+                    <ul class="nav nav-pills gap-1 flex-wrap">
+                        <li class="nav-item"><a class="nav-link text-white" asp-controller="WorkoutLog" asp-action="Create">Workout Log</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" asp-controller="WorkoutLog" asp-action="Index">Workout History</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" asp-controller="WorkoutLog" asp-action="Progress">Progress</a></li>
+                    </ul>
+                </div>
+            </nav>
+        }
     </header>
 
     <main role="main">

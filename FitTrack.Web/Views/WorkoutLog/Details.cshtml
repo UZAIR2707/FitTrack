@@ -1,0 +1,34 @@
+@model WorkoutLog
+@{
+    ViewData["Title"] = "Workout Details";
+}
+<div class="container py-5" style="max-width: 860px">
+    <span class="badge text-bg-success rounded-pill mb-2">WORKOUT DETAILS</span>
+    <h1 class="h2 fw-bold">@Model.WorkoutDate.ToString("dddd, MMM d, yyyy")</h1>
+    @if (TempData["WorkoutMessage"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-light">Edit workout</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete workout</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">History</a>
+    </div>
+    @foreach (var exercise in Model.Exercises)
+    {
+        <section class="bg-black border border-secondary rounded-3 p-3 p-md-4 mb-3">
+            <h2 class="h5 mb-1">@exercise.ExerciseName</h2>
+            <span class="badge text-bg-secondary mb-3">@exercise.MuscleGroup</span>
+            @if (exercise.ExerciseId == null) { <span class="small text-white-50">Removed from library</span> }
+            <table class="table table-dark mb-0">
+                <thead><tr><th>Set</th><th>Weight</th><th>Reps</th></tr></thead>
+                <tbody>
+                    @foreach (var set in exercise.Sets)
+                    {
+                        <tr><td>@set.SetNumber</td><td>@set.WeightKg.ToString("0.##") kg</td><td>@set.Repetitions</td></tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+</div>

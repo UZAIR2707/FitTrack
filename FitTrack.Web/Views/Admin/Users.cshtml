@@ -1,0 +1,41 @@
+@model AdminUserListViewModel
+<link rel="stylesheet" href="~/css/admin-panel.css" asp-append-version="true" />
+@{
+    ViewData["Title"] = "User Management";
+}
+<div class="container admin-panel py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="badge rounded-pill text-bg-success mb-2">ADMIN WORKSPACE</span>
+            <h1 class="h2 fw-bold mb-1">User Management</h1>
+            <p class="text-white-50 mb-0">Search registered accounts and view their details.</p>
+        </div>
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-light">Admin overview</a>
+    </div>
+    <div class="card admin-panel-card">
+        <div class="card-body">
+            <label for="admin-user-search" class="form-label">Search users</label>
+            <input id="admin-user-search" type="search" class="form-control mb-3" placeholder="Search by name, email or role" autocomplete="off" />
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0" id="admin-user-table">
+                    <thead><tr><th>Full name</th><th>Email</th><th>Account status</th><th>Assigned role</th></tr></thead>
+                    <tbody>
+                        @foreach (var user in Model.Users)
+                        {
+                            <tr class="admin-user-row">
+                                <td>@(string.IsNullOrWhiteSpace(user.FullName) ? "—" : user.FullName)</td>
+                                <td>@user.Email</td>
+                                <td><span class="badge text-bg-secondary">@(string.IsNullOrWhiteSpace(user.AccountStatus) ? "Not tracked" : user.AccountStatus)</span></td>
+                                <td>@(string.IsNullOrWhiteSpace(user.Roles) ? "—" : user.Roles)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p id="admin-users-empty" class="text-white-50 mt-3 mb-0 @(Model.Users.Count > 0 ? "d-none" : "")" role="status">No matching users.</p>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/admin-users.js" asp-append-version="true"></script>
+}

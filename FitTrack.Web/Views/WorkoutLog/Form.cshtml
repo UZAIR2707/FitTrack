@@ -1,0 +1,71 @@
+@model WorkoutLogForm
+@{
+    var id = ViewData["LogId"] as int?;
+    ViewData["Title"] = id.HasValue ? "Edit Workout" : "Workout Log";
+    var rest = Model.SelectedPlan?.IsRestDay == true;
+    var hasPlan = !rest && Model.SelectedPlan?.Exercises.Count > 0;
+    var template = new WorkoutExerciseEditor
+    {
+        AvailableExercises = Model.AvailableExercises,
+        PlannedIds = Model.PlannedExerciseIds,
+        RecordedIds = Model.RecordedExerciseIds,
+        Input = new WorkoutLogExerciseInput { Sets = new() { new WorkoutSet() } }
+    };
+}
+<div class="container py-5" style="max-width: 860px">
+    <span class="badge rounded-pill text-bg-success mb-2">TRAINING RECORD</span>
+    <h1 class="h2 fw-bold">@(id.HasValue ? "Edit Workout" : "Workout Log")</h1>
+    <p class="text-white-50">Record what you actually lifted. Use 0 kg for bodyweight sets.</p>
+    <form asp-action="@(id.HasValue ? "Edit" : "Create")" asp-route-id="@id" method="post" id="workout-log-form"
+          data-history-url="@Url.Action("Index")" data-options-url="@Url.Action("ExerciseOptions")" data-log-id="@id">
+        <input type="hidden" name="IsUnplanned" value="@(Model.IsUnplanned ? "true" : "false")" />
+        <input type="hidden" name="IncludeOtherExercises" value="@(Model.IncludeOtherExercises ? "true" : "false")" />
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div id="workout-log-message" class="d-none" role="status" aria-live="polite"></div>
+        <label class="form-label mb-3">Workout date
+            <input type="date" class="form-control" name="WorkoutDate" value="@Model.WorkoutDate.ToString("yyyy-MM-dd")" min="1900-01-01" max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+        </label>
+        <section class="bg-black border border-secondary rounded-3 p-3 mb-4" aria-live="polite">
+            <h2 class="h5" id="plan-title">@(rest ? "Rest Day" : hasPlan ? "Planned workout" : "No workout planned")</h2>
+            <p class="text-white-50 mb-2" id="plan-description">@(rest ? "This date is marked for rest and recovery." : hasPlan ? "Planned muscle groups and exercises for this date." : "No workout is scheduled for this date.")</p>
+            <div id="plan-groups" class="d-flex flex-wrap gap-2 mb-2">
+                @if (hasPlan)
+                {
+                    @foreach (var group in Model.SelectedPlan!.MuscleGroups) { <span class="badge rounded-pill text-bg-success">@group</span> }
+                }
+            </div>
+            <p id="plan-names" class="small text-white-50 mb-2">@(hasPlan ? "Planned exercises: " + string.Join(", ", Model.SelectedPlan!.Exercises.Select(e => e.ExerciseName)) : "")</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="log-unplanned" class="btn btn-success btn-sm @((hasPlan || Model.IsUnplanned) ? "d-none" : "")">Log an Unplanned Workout</button>
+                <button type="button" id="add-other-exercises" class="btn btn-outline-light btn-sm @(((!hasPlan && !id.HasValue) || Model.IsUnplanned || Model.IncludeOtherExercises) ? "d-none" : "")">Add Other Exercises</button>
+                <button type="button" id="retry-exercise-options" class="btn btn-outline-light btn-sm d-none">Retry loading</button>
+            </div>
+            <p id="selection-mode" class="small text-white-50 mt-2 mb-0"></p>
+        </section>
+        <fieldset id="exercise-editor-area" class="@((!id.HasValue && !Model.IsUnplanned && !hasPlan) ? "d-none" : "")" disabled="@(!id.HasValue && !Model.IsUnplanned && !hasPlan)">
+            <div id="log-exercises">
+                @for (var i = 0; i < Model.Exercises.Count; i++)
+                {
+                    <partial name="_ExerciseEditor" model="@(new WorkoutExerciseEditor { Index = i, Input = Model.Exercises[i], AvailableExercises = Model.AvailableExercises, ArchivedExercises = Model.ArchivedExercises, PlannedIds = Model.PlannedExerciseIds, RecordedIds = Model.RecordedExerciseIds })" />
+                }
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <button type="button" id="add-log-exercise" class="btn btn-outline-light">+ Add exercise</button>
+                <button type="submit" class="btn btn-success" id="save-workout-log">Save workout</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Workout history</a>
+            </div>
+        </fieldset>
+    </form>
+    <template id="log-exercise-template"><partial name="_ExerciseEditor" model="template" /></template>
+    <template id="log-set-template">
+        <div class="log-set row g-2 align-items-end mb-2">
+            <div class="col-12 col-sm-auto"><span class="set-label fw-semibold">Set</span></div>
+            <label class="col form-label mb-0">Weight (kg)<input class="form-control" type="number" min="0" max="10000" step="0.01" required data-field="WeightKg" /></label>
+            <label class="col form-label mb-0">Reps<input class="form-control" type="number" min="1" max="10000" step="1" required data-field="Repetitions" /></label>
+            <div class="col-auto"><button type="button" class="btn btn-outline-secondary remove-set" aria-label="Remove set">×</button></div>
+        </div>
+    </template>
+</div>
+@section Scripts {
+    <script src="~/js/workout-log.js" asp-append-version="true"></script>
+}

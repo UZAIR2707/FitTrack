@@ -1,0 +1,12 @@
+@model WorkoutLog
+@{
+    ViewData["Title"] = "Delete Workout";
+}
+<div class="container py-5" style="max-width: 640px">
+    <h1 class="h2 fw-bold">Delete workout?</h1>
+    <p class="text-white-50">The workout from @Model.WorkoutDate.ToString("MMM d, yyyy") and all its sets will be permanently deleted.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Confirm deletion</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-light">Cancel</a>
+    </form>
+</div>
